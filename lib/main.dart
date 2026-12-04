@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/constants/app_routes.dart';
 import 'core/theme/app_colors.dart';
-import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/authentication/screens/login_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
