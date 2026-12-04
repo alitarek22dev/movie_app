@@ -57,7 +57,7 @@ flutter:
 
   assets:
     - assets/images/
-
+    - assets/images/avatars/
 flutter_native_splash:
   color: "#000000"
   image: assets/images/splash.png
