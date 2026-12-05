@@ -23,21 +23,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
   int? _selectedAvatarIndex;
   String _selectedCountry = 'Select Country';
 
+  final List<String> avatars = [
+    'assets/images/avatars/Component 11 - 1.png',
+    'assets/images/avatars/Component 11 - 2.png',
+    'assets/images/avatars/Component 11 - 4.png',
+    'assets/images/avatars/Component 11 - 5.png',
+    'assets/images/avatars/Component 11 - 6.png',
+    'assets/images/avatars/Component 11 - 7.png',
+    'assets/images/avatars/Component 11 - 8.png',
+    'assets/images/avatars/Component 11 - 9.png',
+    'assets/images/avatars/Component 11 - 10.png',
+  ];
+
   static const Color yellow = Colors.amber;
   static const Color fieldColor = Color(0xFF242424);
-
-  // Avatar images - exact file names
-  final List<String> avatars = [
-    'assets/images/avatars/Component 11 – 1.png',
-    'assets/images/avatars/Component 11 – 2.png',
-    'assets/images/avatars/Component 11 – 4.png',
-    'assets/images/avatars/Component 11 – 5.png',
-    'assets/images/avatars/Component 11 – 6.png',
-    'assets/images/avatars/Component 11 – 7.png',
-    'assets/images/avatars/Component 11 – 8.png',
-    'assets/images/avatars/Component 11 – 9.png',
-    'assets/images/avatars/Component 11 – 10.png',
-  ];
 
   @override
   void dispose() {
@@ -80,10 +79,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: avatars.length,
-                    separatorBuilder: (context, index) =>
+                    separatorBuilder: (_, __) =>
                         const SizedBox(width: 12),
                     itemBuilder: (context, index) {
-                      final isSelected = _selectedAvatarIndex == index;
+                      final isSelected =
+                          _selectedAvatarIndex == index;
 
                       return GestureDetector(
                         onTap: () {
@@ -436,9 +436,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             return ListTile(
               title: Text(
                 country,
-                style: const TextStyle(
-                  color: Colors.white,
-                ),
+                style: const TextStyle(color: Colors.white),
               ),
               onTap: () {
                 setState(() {
