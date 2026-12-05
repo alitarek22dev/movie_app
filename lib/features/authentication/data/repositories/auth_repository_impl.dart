@@ -1,18 +1,17 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  final AuthRemoteDataSource _remoteDataSource;
+  final AuthRemoteDataSource remoteDataSource;
 
   AuthRepositoryImpl({
-    required this._remoteDataSource,
+    required this.remoteDataSource,
   });
 
   @override
-  User? get currentUser => _remoteDataSource.currentUser;
+  User? get currentUser => remoteDataSource.currentUser;
 
   @override
   Future<User?> register({
@@ -20,7 +19,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) {
-    return _remoteDataSource.register(
+    return remoteDataSource.register(
       name: name,
       email: email,
       password: password,
@@ -32,23 +31,28 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String password,
   }) {
-    return _remoteDataSource.login(
+    return remoteDataSource.login(
       email: email,
       password: password,
     );
   }
 
   @override
+  Future<User?> loginWithGoogle() {
+    return remoteDataSource.loginWithGoogle();
+  }
+
+  @override
   Future<void> sendPasswordResetEmail({
     required String email,
   }) {
-    return _remoteDataSource.sendPasswordResetEmail(
+    return remoteDataSource.sendPasswordResetEmail(
       email: email,
     );
   }
 
   @override
   Future<void> logout() {
-    return _remoteDataSource.logout();
+    return remoteDataSource.logout();
   }
 }
