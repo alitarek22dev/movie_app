@@ -118,8 +118,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      AppColors.primaryBlack.withOpacity(0.55),
-                      AppColors.primaryBlack.withOpacity(0.95),
+                      AppColors.primaryBlack..withValues(alpha: 0.5),
+                      AppColors.primaryBlack..withValues(alpha: 0.5),
                       AppColors.primaryBlack,
                     ],
                     stops: const [0.0, 0.45, 0.72, 1.0],
@@ -148,7 +148,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           item.description,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppColors.white.withOpacity(0.65),
+                            color: AppColors.white..withValues(alpha: 0.5),
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
                             height: 1.4,
