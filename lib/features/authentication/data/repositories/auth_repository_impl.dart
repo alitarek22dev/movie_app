@@ -14,6 +14,9 @@ class AuthRepositoryImpl implements AuthRepository {
   User? get currentUser => remoteDataSource.currentUser;
 
   @override
+  Stream<User?> get authStateChanges => remoteDataSource.authStateChanges;
+
+  @override
   Future<User?> register({
     required String name,
     required String email,

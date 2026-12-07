@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/errors/auth_error_mapper.dart';
@@ -17,6 +18,8 @@ class AuthRemoteDataSource {
   GoogleSignIn get _google => _googleSignIn ?? GoogleSignIn.instance;
 
   User? get currentUser => _auth.currentUser;
+
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
 
   /// Ensures `GoogleSignIn.instance.initialize()` is invoked at most once.
   Future<void> _ensureGoogleSignInInitialized() async {
@@ -111,19 +114,23 @@ class AuthRemoteDataSource {
     );
   }
 
-  Future<void> logout() {
-    return _runAuthCall(() async {
-      final isGoogleUser = _auth.currentUser?.providerData.any(
-            (provider) => provider.providerId == GoogleAuthProvider.PROVIDER_ID,
-          ) ??
-          false;
+  Future<void> logout() async {
+    final isGoogleUser = _auth.currentUser?.providerData.any(
+          (provider) => provider.providerId == GoogleAuthProvider.PROVIDER_ID,
+        ) ??
+        false;
 
-      await _auth.signOut();
+    await _runAuthCall(() => _auth.signOut());
 
-      if (isGoogleUser || _googleSignInInitFuture != null) {
+    if (isGoogleUser || _googleSignInInitFuture != null) {
+      try {
         await _ensureGoogleSignInInitialized();
         await _google.signOut();
+      } catch (e) {
+        // Firebase sign-out already succeeded; log Google sign-out failure
+        // without treating the overall logout as failed.
+        debugPrint('Google sign-out failed after Firebase sign-out: $e');
       }
-    });
+    }
   }
 }

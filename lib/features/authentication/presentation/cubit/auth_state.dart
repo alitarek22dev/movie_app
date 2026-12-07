@@ -16,6 +16,14 @@ class AuthSuccess extends AuthState {
   AuthSuccess({this.user});
 }
 
+class AuthUnauthenticated extends AuthState {}
+
+class AuthSessionCheckError extends AuthState {
+  final String message;
+
+  AuthSessionCheckError(this.message);
+}
+
 class AuthPasswordResetSuccess extends AuthState {}
 
 class AuthLoggedOut extends AuthState {}
