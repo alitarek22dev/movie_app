@@ -28,15 +28,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   String _selectedCountry = 'Select Country';
 
   final List<String> avatars = [
-    'assets/images/avatars/Component 11 - 1.png',
-    'assets/images/avatars/Component 11 - 2.png',
-    'assets/images/avatars/Component 11 - 4.png',
-    'assets/images/avatars/Component 11 - 5.png',
-    'assets/images/avatars/Component 11 - 6.png',
-    'assets/images/avatars/Component 11 - 7.png',
-    'assets/images/avatars/Component 11 - 8.png',
-    'assets/images/avatars/Component 11 - 9.png',
-    'assets/images/avatars/Component 11 - 10.png',
+    'assets/avatars/avatar (1).png',
+    'assets/avatars/avatar (2).png',
+    'assets/avatars/avatar (3).png',
+    'assets/avatars/avatar (4).png',
+    'assets/avatars/avatar (5).png',
+    'assets/avatars/avatar (6).png',
+    'assets/avatars/avatar (7).png',
+    'assets/avatars/avatar (8).png',
+    'assets/avatars/avatar (9).png',
   ];
 
   static const Color yellow = Colors.amber;

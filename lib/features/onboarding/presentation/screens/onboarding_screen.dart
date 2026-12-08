@@ -10,6 +10,7 @@ class OnboardingScreen extends StatefulWidget {
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
+
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
@@ -64,6 +65,35 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
   ];
 
+  final List<List<Color>> _onboardingGradients = [
+    [
+      Colors.transparent,
+      AppColors.primaryBlack.withValues(alpha: 0.45),
+      AppColors.primaryBlack.withValues(alpha: 0.90),
+      AppColors.primaryBlack,
+    ],
+    [
+      const Color(0xFF084250).withValues(alpha: 0.0),
+      const Color(0xFF084250).withValues(alpha: 0.85),
+    ],
+    [
+      const Color(0xFF85210E).withValues(alpha: 0.0),
+      const Color(0xFF85210E).withValues(alpha: 0.85),
+    ],
+    [
+      const Color(0xFF4C2471).withValues(alpha: 0.0),
+      const Color(0xFF4C2471).withValues(alpha: 0.85),
+    ],
+    [
+      const Color(0xFF601321).withValues(alpha: 0.0),
+      const Color(0xFF601321).withValues(alpha: 0.85),
+    ],
+    [
+      const Color(0xFF2A2C30).withValues(alpha: 0.0),
+      const Color(0xFF2A2C30).withValues(alpha: 0.85),
+    ],
+  ];
+
   void _onPrimaryButtonPressed() {
     if (_currentIndex < _items.length - 1) {
       _pageController.nextPage(
@@ -116,13 +146,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      AppColors.primaryBlack..withValues(alpha: 0.5),
-                      AppColors.primaryBlack..withValues(alpha: 0.5),
-                      AppColors.primaryBlack,
-                    ],
-                    stops: const [0.0, 0.45, 0.72, 1.0],
+                    colors: _onboardingGradients[index],
+                    stops: index == 0
+                        ? const [0.25, 0.55, 0.78, 1.0]
+                        : const [0.45, 1.0],
                   ),
                 ),
               ),
@@ -148,7 +175,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           item.description,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: AppColors.white..withValues(alpha: 0.5),
+                            color: AppColors.white.withValues(alpha: 0.7),
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
                             height: 1.4,

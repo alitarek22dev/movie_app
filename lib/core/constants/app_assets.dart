@@ -9,4 +9,5 @@ class AppAssets {
   static const String onboarding4 = '$_imagesDir/onBoarding4.png';
   static const String onboarding5 = '$_imagesDir/onBoarding5.png';
   static const String onboarding6 = '$_imagesDir/onBoarding6.png';
+  static const String emptyWatchList = '$_imagesDir/Empty 1.png';
 }
