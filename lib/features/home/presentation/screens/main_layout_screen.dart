@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -26,12 +27,14 @@ class MainLayoutScreen extends StatefulWidget {
 class _MainLayoutScreenState extends State<MainLayoutScreen> {
   late int _currentIndex;
 
-  static const List<Widget> _tabs = [
-    HomeScreen(),
-    SearchScreen(),
-    BrowseScreen(),
-    ProfileScreen(),
-  ];
+  List<Widget> get _tabs => [
+        HomeScreen(
+          onSeeMore: () => _onTabSelected(2),
+        ),
+        const SearchScreen(),
+        const BrowseScreen(),
+        const ProfileScreen(),
+      ];
 
   static const List<_NavTabItem> _navItems = [
     _NavTabItem(
@@ -60,6 +63,7 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
 
   void _onTabSelected(int index) {
     if (_currentIndex == index) return;
+
     setState(() {
       _currentIndex = index;
     });

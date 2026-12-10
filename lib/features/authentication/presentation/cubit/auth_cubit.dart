@@ -1,3 +1,4 @@
+
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,7 +17,7 @@ class AuthCubit extends Cubit<AuthState> {
 
   User? get currentUser => authRepository.currentUser;
 
-  /// Checks Firebase Auth's persisted session using `authStateChanges`.
+  /// Checks Firebase Auth's persisted session using authStateChanges.
   Future<void> checkAuthStatus() async {
     try {
       if (!isClosed) {
@@ -38,6 +39,7 @@ class AuthCubit extends Cubit<AuthState> {
       if (isClosed) return;
 
       final cachedUser = authRepository.currentUser;
+
       if (cachedUser != null) {
         emit(AuthSuccess(user: cachedUser));
       } else {
@@ -126,6 +128,13 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> logout() {
     return _runAuthAction(
       action: authRepository.logout,
+      onSuccess: (_) => AuthLoggedOut(),
+    );
+  }
+
+  Future<void> deleteAccount() {
+    return _runAuthAction(
+      action: authRepository.deleteAccount,
       onSuccess: (_) => AuthLoggedOut(),
     );
   }

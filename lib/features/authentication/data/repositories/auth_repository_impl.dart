@@ -1,3 +1,4 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../domain/repositories/auth_repository.dart';
@@ -58,4 +59,10 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() {
     return remoteDataSource.logout();
   }
+
+  @override
+  Future<void> deleteAccount() {
+    return remoteDataSource.deleteAccount();
+  }
 }
+
