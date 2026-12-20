@@ -7,6 +7,7 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../../authentication/presentation/cubit/auth_cubit.dart';
 import '../../../authentication/presentation/cubit/auth_state.dart';
 import '../cubit/profile_cubit.dart';
+import '../cubit/profile_state.dart';
 
 class EditProfileWidget extends StatefulWidget {
   const EditProfileWidget({super.key});
@@ -185,7 +186,40 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocConsumer<ProfileCubit, ProfileState>(
+      listenWhen: (previous, current) => previous.status != current.status,
+      listener: (context, state) {
+        if (state.status == ProfileStatus.loaded) {
+          _nameController.text = state.userName;
+          _phoneController.text = state.phone;
+          setState(() {
+            _selectedAvatar = state.avatarPath;
+          });
+        }
+
+        if (state.status == ProfileStatus.updateSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Profile updated successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pop(context);
+        }
+
+        if (state.status == ProfileStatus.error && state.errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+              backgroundColor: AppColors.red,
+            ),
+          );
+        }
+      },
+      builder: (context, state) {
+        final isUpdating = state.status == ProfileStatus.updating;
+
+        return Scaffold(
       backgroundColor: AppColors.primaryBlack,
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlack,
@@ -321,21 +355,47 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                 ),
               ),
               const SizedBox(height: 12),
-              PrimaryButton(
-                label: 'Update Data',
-                onPressed: () {
-                  context.read<ProfileCubit>().updateProfile(
-                    userName: _nameController.text,
-                    phone: _phoneController.text,
-                    avatarPath: _selectedAvatar,
-                  );
-                  Navigator.pop(context);
-                },
-              ),
+              isUpdating
+                  ? SizedBox(
+                      width: double.infinity,
+                      height: 55,
+                      child: ElevatedButton(
+                        onPressed: null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryYellow,
+                          disabledBackgroundColor: AppColors.primaryYellow
+                              .withValues(alpha: 0.7),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: AppColors.primaryBlack,
+                          ),
+                        ),
+                      ),
+                    )
+                  : PrimaryButton(
+                      label: 'Update Data',
+                      onPressed: () {
+                        context.read<ProfileCubit>().updateProfile(
+                              userName: _nameController.text,
+                              phone: _phoneController.text,
+                              avatarPath: _selectedAvatar,
+                            );
+                      },
+                    ),
             ],
           ),
         ),
       ),
+        );
+      },
     );
   }
 }

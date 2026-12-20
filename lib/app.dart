@@ -15,6 +15,9 @@ import 'features/browse/data/repositories/browse_repository_impl.dart';
 import 'features/browse/domain/repositories/browse_repository.dart';
 import 'features/home/presentation/screens/main_layout_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
+import 'features/profile/data/datasources/profile_remote_data_source.dart';
+import 'features/profile/data/repositories/profile_repository_impl.dart';
+import 'features/profile/domain/repositories/profile_repository.dart';
 import 'features/search/data/repositories/search_repository_impl.dart';
 import 'features/search/domain/repositories/search_repository.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
@@ -23,12 +26,14 @@ class MoviesApp extends StatelessWidget {
   final AuthRepository? authRepository;
   final SearchRepository? searchRepository;
   final BrowseRepository? browseRepository;
+  final ProfileRepository? profileRepository;
 
   const MoviesApp({
     super.key,
     this.authRepository,
     this.searchRepository,
     this.browseRepository,
+    this.profileRepository,
   });
 
   @override
@@ -47,6 +52,13 @@ class MoviesApp extends StatelessWidget {
         ),
         RepositoryProvider<BrowseRepository>(
           create: (_) => browseRepository ?? BrowseRepositoryImpl(),
+        ),
+        RepositoryProvider<ProfileRepository>(
+          create: (_) =>
+              profileRepository ??
+              ProfileRepositoryImpl(
+                remoteDataSource: ProfileRemoteDataSource(),
+              ),
         ),
       ],
       child: BlocProvider<AuthCubit>(
