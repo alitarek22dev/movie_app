@@ -1,4 +1,6 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../../core/errors/auth_error_mapper.dart';
@@ -18,9 +20,12 @@ class AuthRemoteDataSource {
 
   User? get currentUser => _auth.currentUser;
 
-  /// Ensures `GoogleSignIn.instance.initialize()` is invoked at most once.
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
+
+  /// Ensures Google Sign-In is initialized only once.
   Future<void> _ensureGoogleSignInInitialized() async {
     final initFuture = _googleSignInInitFuture ??= _google.initialize();
+
     try {
       await initFuture;
     } catch (_) {
@@ -35,11 +40,17 @@ class AuthRemoteDataSource {
     } on AuthFailure {
       rethrow;
     } on GoogleSignInException catch (e) {
-      throw AuthFailure(AuthErrorMapper.fromGoogleSignInException(e));
+      throw AuthFailure(
+        AuthErrorMapper.fromGoogleSignInException(e),
+      );
     } on FirebaseAuthException catch (e) {
-      throw AuthFailure(AuthErrorMapper.fromFirebaseAuthException(e));
+      throw AuthFailure(
+        AuthErrorMapper.fromFirebaseAuthException(e),
+      );
     } on FirebaseException catch (e) {
-      throw AuthFailure(AuthErrorMapper.fromFirebaseException(e));
+      throw AuthFailure(
+        AuthErrorMapper.fromFirebaseException(e),
+      );
     } catch (e) {
       throw AuthFailure(AuthErrorMapper.fromError(e));
     }
@@ -96,7 +107,10 @@ class AuthRemoteDataSource {
         );
       }
 
-      final credential = GoogleAuthProvider.credential(idToken: idToken);
+      final credential = GoogleAuthProvider.credential(
+        idToken: idToken,
+      );
+
       final userCredential = await _auth.signInWithCredential(credential);
 
       return userCredential.user;
@@ -111,18 +125,49 @@ class AuthRemoteDataSource {
     );
   }
 
-  Future<void> logout() {
-    return _runAuthCall(() async {
-      final isGoogleUser = _auth.currentUser?.providerData.any(
-            (provider) => provider.providerId == GoogleAuthProvider.PROVIDER_ID,
-          ) ??
-          false;
+  Future<void> logout() async {
+    final isGoogleUser = _auth.currentUser?.providerData.any(
+          (provider) =>
+              provider.providerId == GoogleAuthProvider.PROVIDER_ID,
+        ) ??
+        false;
 
-      await _auth.signOut();
+    await _runAuthCall(() => _auth.signOut());
 
-      if (isGoogleUser || _googleSignInInitFuture != null) {
+    if (isGoogleUser || _googleSignInInitFuture != null) {
+      try {
         await _ensureGoogleSignInInitialized();
         await _google.signOut();
+      } catch (e) {
+        debugPrint('Google sign-out failed: $e');
+      }
+    }
+  }
+
+  Future<void> deleteAccount() {
+    return _runAuthCall(() async {
+      final user = _auth.currentUser;
+
+      if (user == null) {
+        throw const AuthFailure(
+          'No authenticated user found.',
+        );
+      }
+
+      final isGoogleUser = user.providerData.any(
+        (provider) =>
+            provider.providerId == GoogleAuthProvider.PROVIDER_ID,
+      );
+
+      await user.delete();
+
+      if (isGoogleUser) {
+        try {
+          await _ensureGoogleSignInInitialized();
+          await _google.signOut();
+        } catch (e) {
+          debugPrint('Google sign-out failed after deletion: $e');
+        }
       }
     });
   }

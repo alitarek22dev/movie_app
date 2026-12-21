@@ -6,7 +6,6 @@ import 'home_state.dart';
 class HomeCubit extends Cubit<HomeState> {
   final HomeRepository homeRepository;
 
-  HomeCubit({required this.homeRepository}) : super(HomeInitial());
 
   Future<void> loadHomeData({String genre = 'Action'}) async {
     try {
@@ -24,7 +23,6 @@ class HomeCubit extends Cubit<HomeState> {
             genreMovies: byGenre,
             selectedGenre: genre,
             featuredIndex: 0,
-            navIndex: 0,
           ),
         );
       }
@@ -37,15 +35,6 @@ class HomeCubit extends Cubit<HomeState> {
 
   void changeFeaturedIndex(int index) {
     final current = state;
-    if (current is HomeLoaded && !isClosed) {
-      emit(current.copyWith(featuredIndex: index));
-    }
-  }
-
-  void changeNavIndex(int index) {
-    final current = state;
-    if (current is HomeLoaded && !isClosed) {
-      emit(current.copyWith(navIndex: index));
     }
   }
 }

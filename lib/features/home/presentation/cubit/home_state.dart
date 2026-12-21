@@ -11,14 +11,12 @@ class HomeLoaded extends HomeState {
   final List<MovieEntity> genreMovies;
   final String selectedGenre;
   final int featuredIndex;
-  final int navIndex;
 
   HomeLoaded({
     required this.availableMovies,
     required this.genreMovies,
     required this.selectedGenre,
     required this.featuredIndex,
-    required this.navIndex,
   });
 
   HomeLoaded copyWith({
@@ -26,14 +24,12 @@ class HomeLoaded extends HomeState {
     List<MovieEntity>? genreMovies,
     String? selectedGenre,
     int? featuredIndex,
-    int? navIndex,
   }) {
     return HomeLoaded(
       availableMovies: availableMovies ?? this.availableMovies,
       genreMovies: genreMovies ?? this.genreMovies,
       selectedGenre: selectedGenre ?? this.selectedGenre,
       featuredIndex: featuredIndex ?? this.featuredIndex,
-      navIndex: navIndex ?? this.navIndex,
     );
   }
 }

@@ -3,14 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit({String? initialName})
-      : super(
     ProfileState(
       userName: (initialName != null && initialName.trim().isNotEmpty)
-          ? initialName
-          : 'John Safwat',
-      phone: '01200000000',
-      avatarPath: 'assets/avatars/avatar (1).png',
     ),
   );
 
@@ -32,15 +26,12 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
-  void updateProfile({
     required String userName,
     required String phone,
     required String avatarPath,
-  }) {
     if (!isClosed) {
       emit(
         state.copyWith(
-          userName: userName.trim().isEmpty ? state.userName : userName.trim(),
           phone: phone.trim(),
           avatarPath: avatarPath,
         ),

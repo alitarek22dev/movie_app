@@ -162,13 +162,11 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               ),
               const SizedBox(height: 14),
               TextButton(
-                onPressed: () {},
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.white,
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                 ),
-                child: const Text(
                   'Reset Password',
                   style: TextStyle(
                     fontSize: 15,
@@ -181,7 +179,6 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
-                  onPressed: () {},
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     foregroundColor: AppColors.white,
@@ -190,7 +187,6 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                  child: const Text(
                     'Delete Account',
                     style: TextStyle(
                       fontSize: 18,
@@ -200,7 +196,6 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                 ),
               ),
               const SizedBox(height: 12),
-              PrimaryButton(
                 label: 'Update Data',
                 onPressed: () {
                   context.read<ProfileCubit>().updateProfile(
@@ -208,7 +203,6 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     phone: _phoneController.text,
                     avatarPath: _selectedAvatar,
                   );
-                  Navigator.pop(context);
                 },
               ),
             ],

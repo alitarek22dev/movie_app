@@ -4,7 +4,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/movie_entity.dart';
 import 'movie_poster_card.dart';
 
-class AvailableNowCarousel extends StatelessWidget {
   final List<MovieEntity> movies;
   final int featuredIndex;
   final ValueChanged<int> onPageChanged;
@@ -22,11 +21,9 @@ class AvailableNowCarousel extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
 
-    if (movies.isEmpty) {
       return SizedBox(height: 460 + topPadding);
     }
 
-    final activeMovie = movies[featuredIndex % movies.length];
 
     return SizedBox(
       height: 510 + topPadding,
@@ -38,9 +35,7 @@ class AvailableNowCarousel extends StatelessWidget {
             child: Image.network(
               activeMovie.posterUrl,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
                 color: AppColors.primaryBlack,
-              ),
             ),
           ),
           Positioned.fill(
@@ -82,22 +77,13 @@ class AvailableNowCarousel extends StatelessWidget {
                 SizedBox(
                   height: 315,
                   child: PageView.builder(
-                    controller: PageController(
-                      viewportFraction: 0.62,
-                      initialPage: featuredIndex,
-                    ),
-                    itemCount: movies.length,
-                    onPageChanged: onPageChanged,
                     itemBuilder: (context, index) {
-                      final isCenter = index == featuredIndex;
                       return AnimatedScale(
                         scale: isCenter ? 1.0 : 0.84,
                         duration: const Duration(milliseconds: 220),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           child: MoviePosterCard(
-                            movie: movies[index],
-                            onTap: () => onMovieTap?.call(movies[index]),
                           ),
                         ),
                       );

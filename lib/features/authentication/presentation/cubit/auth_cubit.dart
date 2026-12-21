@@ -1,3 +1,6 @@
+
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,6 +16,45 @@ class AuthCubit extends Cubit<AuthState> {
   }) : super(AuthInitial());
 
   User? get currentUser => authRepository.currentUser;
+
+  /// Checks Firebase Auth's persisted session using authStateChanges.
+  Future<void> checkAuthStatus() async {
+    try {
+      if (!isClosed) {
+        emit(AuthLoading());
+      }
+
+      final user = await authRepository.authStateChanges.first.timeout(
+        const Duration(seconds: 5),
+      );
+
+      if (isClosed) return;
+
+      if (user != null) {
+        emit(AuthSuccess(user: user));
+      } else {
+        emit(AuthUnauthenticated());
+      }
+    } on TimeoutException {
+      if (isClosed) return;
+
+      final cachedUser = authRepository.currentUser;
+
+      if (cachedUser != null) {
+        emit(AuthSuccess(user: cachedUser));
+      } else {
+        emit(
+          AuthSessionCheckError(
+            'Unable to verify your session. Please check your connection and try again.',
+          ),
+        );
+      }
+    } catch (e) {
+      if (!isClosed) {
+        emit(AuthSessionCheckError(AuthErrorMapper.fromError(e)));
+      }
+    }
+  }
 
   Future<void> _runAuthAction<T>({
     required Future<T> Function() action,
@@ -86,6 +128,13 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> logout() {
     return _runAuthAction(
       action: authRepository.logout,
+      onSuccess: (_) => AuthLoggedOut(),
+    );
+  }
+
+  Future<void> deleteAccount() {
+    return _runAuthAction(
+      action: authRepository.deleteAccount,
       onSuccess: (_) => AuthLoggedOut(),
     );
   }

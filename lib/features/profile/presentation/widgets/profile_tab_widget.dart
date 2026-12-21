@@ -18,7 +18,6 @@ class ProfileTabWidget extends StatelessWidget {
     final displayName = context.read<AuthCubit>().currentUser?.displayName;
 
     return BlocProvider(
-      create: (_) => ProfileCubit(initialName: displayName),
       child: const _ProfileTabBody(),
     );
   }
@@ -52,7 +51,6 @@ class _ProfileTabBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProfileCubit, ProfileState>(
       builder: (context, state) {
         final cubit = context.read<ProfileCubit>();
         final wishCount = state.watchList.isEmpty ? 12 : state.watchList.length;
