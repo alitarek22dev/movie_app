@@ -10,12 +10,19 @@ class MovieModel extends MovieEntity {
   });
 
   factory MovieModel.fromJson(Map<String, dynamic> json) {
+    final genres = json['genres'];
+
     return MovieModel(
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
-      posterUrl: json['posterUrl']?.toString() ?? '',
+      posterUrl: (json['large_cover_image'] ??
+              json['medium_cover_image'] ??
+              '')
+          .toString(),
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
-      genre: json['genre']?.toString() ?? '',
+      genre: genres is List && genres.isNotEmpty
+          ? genres.first.toString()
+          : '',
     );
   }
 }

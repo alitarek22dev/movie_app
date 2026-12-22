@@ -1,4 +1,4 @@
-import '../../../../core/constants/dummy_movies.dart';
+import '../../../home/domain/entities/movie_entity.dart';
 
 abstract class SearchState {}
 
@@ -7,7 +7,7 @@ class SearchInitial extends SearchState {}
 class SearchLoading extends SearchState {}
 
 class SearchLoaded extends SearchState {
-  final List<MovieModel> movies;
+  final List<MovieEntity> movies;
   final String query;
 
   SearchLoaded({

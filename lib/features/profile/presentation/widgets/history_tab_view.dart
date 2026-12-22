@@ -48,7 +48,11 @@ class HistoryTabView extends StatelessWidget {
         childAspectRatio: 0.68,
       ),
       itemBuilder: (context, index) {
-        return MoviePosterCard(movie: movies[index]);
+        return MoviePosterCard(
+          title: movies[index].title,
+          posterPath: movies[index].posterUrl,
+          rating: movies[index].rating,
+        );
       },
     );
   }

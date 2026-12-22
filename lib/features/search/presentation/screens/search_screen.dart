@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/movie_poster_card.dart';
 import '../cubit/search_cubit.dart';
@@ -60,16 +61,16 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       suffixIcon: value.text.isNotEmpty
                           ? IconButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                context.read<SearchCubit>().clearSearch();
-                              },
-                              icon: const Icon(
-                                Icons.close_rounded,
-                                color: AppColors.white,
-                                size: 20,
-                              ),
-                            )
+                        onPressed: () {
+                          _searchController.clear();
+                          context.read<SearchCubit>().clearSearch();
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: AppColors.white,
+                          size: 20,
+                        ),
+                      )
                           : null,
                       filled: true,
                       fillColor: AppColors.secondaryDark,
@@ -123,7 +124,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     return GridView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
                       gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                      const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         crossAxisSpacing: 14,
                         mainAxisSpacing: 14,
@@ -134,8 +135,15 @@ class _SearchScreenState extends State<SearchScreen> {
                         final movie = state.movies[index];
                         return MoviePosterCard(
                           title: movie.title,
-                          posterPath: movie.posterPath,
-                          rating: movie.voteAverage,
+                          posterPath: movie.posterUrl,
+                          rating: movie.rating,
+                          onTap: () {
+                            Navigator.pushNamed(
+                              context,
+                              AppRoutes.movieDetails,
+                              arguments: movie,
+                            );
+                          },
                         );
                       },
                     );

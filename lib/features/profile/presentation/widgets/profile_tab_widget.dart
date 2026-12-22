@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../authentication/presentation/cubit/auth_cubit.dart';
+import '../../domain/repositories/profile_repository.dart';
 import '../cubit/profile_cubit.dart';
 import '../cubit/profile_state.dart';
 import 'edit_profile_widget.dart';
@@ -18,6 +19,10 @@ class ProfileTabWidget extends StatelessWidget {
     final displayName = context.read<AuthCubit>().currentUser?.displayName;
 
     return BlocProvider(
+      create: (context) => ProfileCubit(
+        profileRepository: context.read<ProfileRepository>(),
+        initialName: displayName,
+      )..loadProfile(fallbackName: displayName),
       child: const _ProfileTabBody(),
     );
   }
@@ -51,6 +56,31 @@ class _ProfileTabBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<ProfileCubit, ProfileState>(
+      listenWhen: (previous, current) =>
+          (ModalRoute.of(context)?.isCurrent ?? true) &&
+          previous.status != current.status,
+      listener: (context, state) {
+        if (state.status == ProfileStatus.error && state.errorMessage != null) {
+          final displayName =
+              context.read<AuthCubit>().currentUser?.displayName;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+              backgroundColor: AppColors.red,
+              action: SnackBarAction(
+                label: 'Retry',
+                textColor: AppColors.primaryYellow,
+                onPressed: () {
+                  context
+                      .read<ProfileCubit>()
+                      .loadProfile(fallbackName: displayName);
+                },
+              ),
+            ),
+          );
+        }
+      },
       builder: (context, state) {
         final cubit = context.read<ProfileCubit>();
         final wishCount = state.watchList.isEmpty ? 12 : state.watchList.length;
@@ -65,6 +95,12 @@ class _ProfileTabBody extends StatelessWidget {
                 bottom: false,
                 child: Column(
                   children: [
+                    if (state.status == ProfileStatus.loading)
+                      const LinearProgressIndicator(
+                        minHeight: 2,
+                        color: AppColors.primaryYellow,
+                        backgroundColor: Colors.transparent,
+                      ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
                       child: Column(

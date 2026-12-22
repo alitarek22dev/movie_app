@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,7 +12,9 @@ import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/screens/register_screen.dart';
 import 'features/browse/data/repositories/browse_repository_impl.dart';
 import 'features/browse/domain/repositories/browse_repository.dart';
+import 'features/home/domain/entities/movie_entity.dart';
 import 'features/home/presentation/screens/main_layout_screen.dart';
+import 'features/movie_details/presentation/screens/movie_details_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'features/profile/data/datasources/profile_remote_data_source.dart';
 import 'features/profile/data/repositories/profile_repository_impl.dart';
@@ -42,7 +43,7 @@ class MoviesApp extends StatelessWidget {
       providers: [
         RepositoryProvider<AuthRepository>(
           create: (_) =>
-              authRepository ??
+          authRepository ??
               AuthRepositoryImpl(
                 remoteDataSource: AuthRemoteDataSource(),
               ),
@@ -55,7 +56,7 @@ class MoviesApp extends StatelessWidget {
         ),
         RepositoryProvider<ProfileRepository>(
           create: (_) =>
-              profileRepository ??
+          profileRepository ??
               ProfileRepositoryImpl(
                 remoteDataSource: ProfileRemoteDataSource(),
               ),
@@ -78,8 +79,13 @@ class MoviesApp extends StatelessWidget {
             AppRoutes.login: (context) => const LoginScreen(),
             AppRoutes.register: (context) => const RegisterScreen(),
             AppRoutes.forgetPassword: (context) =>
-                const ForgetPasswordScreen(),
+            const ForgetPasswordScreen(),
             AppRoutes.home: (context) => const MainLayoutScreen(),
+            AppRoutes.movieDetails: (context) {
+              final movie =
+              ModalRoute.of(context)!.settings.arguments as MovieEntity;
+              return MovieDetailsScreen(movie: movie);
+            },
           },
         ),
       ),

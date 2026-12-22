@@ -1,3 +1,4 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/repositories/home_repository.dart';
@@ -6,6 +7,9 @@ import 'home_state.dart';
 class HomeCubit extends Cubit<HomeState> {
   final HomeRepository homeRepository;
 
+  HomeCubit({
+    required this.homeRepository,
+  }) : super(HomeInitial());
 
   Future<void> loadHomeData({String genre = 'Action'}) async {
     try {
@@ -35,6 +39,16 @@ class HomeCubit extends Cubit<HomeState> {
 
   void changeFeaturedIndex(int index) {
     final current = state;
+
+    if (current is HomeLoaded &&
+        !isClosed &&
+        index >= 0 &&
+        index < current.availableMovies.length) {
+      emit(
+        current.copyWith(
+          featuredIndex: index,
+        ),
+      );
     }
   }
 }

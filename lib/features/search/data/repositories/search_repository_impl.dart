@@ -1,20 +1,23 @@
-import '../../../../core/constants/dummy_movies.dart';
+import '../../../home/domain/entities/movie_entity.dart';
 import '../../domain/repositories/search_repository.dart';
+import '../datasources/search_remote_data_source.dart';
 
 class SearchRepositoryImpl implements SearchRepository {
+  final SearchRemoteDataSource remoteDataSource;
+
+  SearchRepositoryImpl({SearchRemoteDataSource? remoteDataSource})
+      : remoteDataSource = remoteDataSource ?? SearchRemoteDataSource();
+
   @override
-  Future<List<MovieModel>> searchMovies(String query) async {
-    final normalized = query.trim().toLowerCase();
-    if (normalized.isEmpty) {
+  Future<List<MovieEntity>> searchMovies(String query) async {
+    final trimmed = query.trim();
+
+    if (trimmed.isEmpty) {
       return const [];
     }
 
-    return DummyMoviesData.movies.where((movie) {
-      final matchesTitle = movie.title.toLowerCase().contains(normalized);
-      final matchesKeyword = movie.keywords.any(
-        (keyword) => keyword.toLowerCase().contains(normalized),
-      );
-      return matchesTitle || matchesKeyword;
-    }).toList();
+    final movies = await remoteDataSource.searchMovies(trimmed);
+
+    return List<MovieEntity>.from(movies);
   }
 }

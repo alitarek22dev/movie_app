@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/constants/dummy_movies.dart';
+import '../../../../core/constants/movie_genres.dart';
 import '../../domain/repositories/browse_repository.dart';
 import 'browse_state.dart';
 
@@ -26,7 +26,7 @@ class BrowseCubit extends Cubit<BrowseState> {
       }
 
       final initialGenre = genres.first;
-      final movies = await browseRepository.getMoviesByGenre(initialGenre.id);
+      final movies = await browseRepository.getMoviesByGenre(initialGenre.name);
       if (isClosed) return;
 
       emit(
@@ -36,9 +36,9 @@ class BrowseCubit extends Cubit<BrowseState> {
           movies: movies,
         ),
       );
-    } catch (_) {
+    } catch (e) {
       if (!isClosed) {
-        emit(BrowseError('Failed to load movies. Please try again.'));
+        emit(BrowseError(e.toString()));
       }
     }
   }
@@ -60,7 +60,7 @@ class BrowseCubit extends Cubit<BrowseState> {
         );
       }
 
-      final movies = await browseRepository.getMoviesByGenre(genre.id);
+      final movies = await browseRepository.getMoviesByGenre(genre.name);
       if (isClosed) return;
 
       emit(
@@ -70,9 +70,9 @@ class BrowseCubit extends Cubit<BrowseState> {
           movies: movies,
         ),
       );
-    } catch (_) {
+    } catch (e) {
       if (!isClosed) {
-        emit(BrowseError('Failed to filter movies. Please try again.'));
+        emit(BrowseError(e.toString()));
       }
     }
   }

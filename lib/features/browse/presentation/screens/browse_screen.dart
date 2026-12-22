@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/movie_poster_card.dart';
 import '../cubit/browse_cubit.dart';
@@ -109,44 +110,51 @@ class BrowseScreen extends StatelessWidget {
                 Expanded(
                   child: loaded.isFiltering
                       ? const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primaryYellow,
-                          ),
-                        )
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryYellow,
+                    ),
+                  )
                       : loaded.movies.isEmpty
-                          ? Padding(
-                              padding: const EdgeInsets.only(bottom: 90),
-                              child: Center(
-                                child: Text(
-                                  'No movies found in ${loaded.selectedGenre.name}',
-                                  style: TextStyle(
-                                    color:
-                                        AppColors.white.withValues(alpha: 0.75),
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : GridView.builder(
-                              padding:
-                                  const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 14,
-                                mainAxisSpacing: 14,
-                                childAspectRatio: 0.67,
-                              ),
-                              itemCount: loaded.movies.length,
-                              itemBuilder: (context, index) {
-                                final movie = loaded.movies[index];
-                                return MoviePosterCard(
-                                  title: movie.title,
-                                  posterPath: movie.posterPath,
-                                  rating: movie.voteAverage,
-                                );
-                              },
-                            ),
+                      ? Padding(
+                    padding: const EdgeInsets.only(bottom: 90),
+                    child: Center(
+                      child: Text(
+                        'No movies found in ${loaded.selectedGenre.name}',
+                        style: TextStyle(
+                          color:
+                          AppColors.white.withValues(alpha: 0.75),
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  )
+                      : GridView.builder(
+                    padding:
+                    const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: 0.67,
+                    ),
+                    itemCount: loaded.movies.length,
+                    itemBuilder: (context, index) {
+                      final movie = loaded.movies[index];
+                      return MoviePosterCard(
+                        title: movie.title,
+                        posterPath: movie.posterUrl,
+                        rating: movie.rating,
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            AppRoutes.movieDetails,
+                            arguments: movie,
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
               ],
             );

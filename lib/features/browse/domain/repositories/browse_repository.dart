@@ -1,7 +1,8 @@
-import '../../../../core/constants/dummy_movies.dart';
+import '../../../../core/constants/movie_genres.dart';
+import '../../../home/domain/entities/movie_entity.dart';
 
 abstract class BrowseRepository {
   Future<List<GenreModel>> getGenres();
 
-  Future<List<MovieModel>> getMoviesByGenre(int genreId);
+  Future<List<MovieEntity>> getMoviesByGenre(String genre);
 }

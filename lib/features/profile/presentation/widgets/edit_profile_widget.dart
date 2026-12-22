@@ -1,9 +1,13 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../authentication/presentation/cubit/auth_cubit.dart';
+import '../../../authentication/presentation/cubit/auth_state.dart';
 import '../cubit/profile_cubit.dart';
+import '../cubit/profile_state.dart';
 
 class EditProfileWidget extends StatefulWidget {
   const EditProfileWidget({super.key});
@@ -16,6 +20,9 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
   late String _selectedAvatar;
+
+  bool _isResettingPassword = false;
+  bool _isDeletingAccount = false;
 
   @override
   void initState() {
@@ -31,6 +38,99 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     _nameController.dispose();
     _phoneController.dispose();
     super.dispose();
+  }
+
+  Future<void> _resetPassword() async {
+    if (_isResettingPassword) return;
+
+    final authCubit = context.read<AuthCubit>();
+    final email = authCubit.currentUser?.email;
+
+    if (email == null || email.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No email address found for this account.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isResettingPassword = true);
+
+    await authCubit.sendPasswordResetEmail(email: email);
+
+    if (!mounted) return;
+
+    setState(() => _isResettingPassword = false);
+
+    if (authCubit.state is AuthPasswordResetSuccess) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Password reset email sent to $email'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    if (_isDeletingAccount) return;
+
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.secondaryDark,
+          title: const Text(
+            'Delete Account?',
+            style: TextStyle(color: AppColors.white),
+          ),
+          content: const Text(
+            'Are you sure you want to permanently delete your account? '
+            'This action cannot be undone.',
+            style: TextStyle(color: AppColors.white),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: AppColors.white),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text(
+                'Delete',
+                style: TextStyle(color: AppColors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldDelete != true || !mounted) return;
+
+    setState(() => _isDeletingAccount = true);
+
+    final authCubit = context.read<AuthCubit>();
+    await authCubit.deleteAccount();
+
+    if (!mounted) return;
+
+    setState(() => _isDeletingAccount = false);
+
+    if (authCubit.state is AuthError) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to delete account. Please try again.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   void _showAvatarPicker() {
@@ -54,6 +154,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
             itemBuilder: (context, index) {
               final avatar = ProfileCubit.availableAvatars[index];
               final isSelected = avatar == _selectedAvatar;
+
               return GestureDetector(
                 onTap: () {
                   setState(() {
@@ -85,7 +186,40 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocConsumer<ProfileCubit, ProfileState>(
+      listenWhen: (previous, current) => previous.status != current.status,
+      listener: (context, state) {
+        if (state.status == ProfileStatus.loaded) {
+          _nameController.text = state.userName;
+          _phoneController.text = state.phone;
+          setState(() {
+            _selectedAvatar = state.avatarPath;
+          });
+        }
+
+        if (state.status == ProfileStatus.updateSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Profile updated successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pop(context);
+        }
+
+        if (state.status == ProfileStatus.error && state.errorMessage != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+              backgroundColor: AppColors.red,
+            ),
+          );
+        }
+      },
+      builder: (context, state) {
+        final isUpdating = state.status == ProfileStatus.updating;
+
+        return Scaffold(
       backgroundColor: AppColors.primaryBlack,
       appBar: AppBar(
         backgroundColor: AppColors.primaryBlack,
@@ -162,53 +296,107 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               ),
               const SizedBox(height: 14),
               TextButton(
+                onPressed: _isResettingPassword ? null : _resetPassword,
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.white,
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                 ),
-                  'Reset Password',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
+                child: _isResettingPassword
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primaryYellow,
+                        ),
+                      )
+                    : const Text(
+                        'Reset Password',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
               ),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
                 height: 55,
                 child: ElevatedButton(
+                  onPressed: _isDeletingAccount ? null : _deleteAccount,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.red,
                     foregroundColor: AppColors.white,
+                    disabledBackgroundColor: AppColors.red.withValues(
+                      alpha: 0.5,
+                    ),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
-                    'Delete Account',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  child: _isDeletingAccount
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Delete Account',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 12),
-                label: 'Update Data',
-                onPressed: () {
-                  context.read<ProfileCubit>().updateProfile(
-                    userName: _nameController.text,
-                    phone: _phoneController.text,
-                    avatarPath: _selectedAvatar,
-                  );
-                },
-              ),
+              isUpdating
+                  ? SizedBox(
+                      width: double.infinity,
+                      height: 55,
+                      child: ElevatedButton(
+                        onPressed: null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryYellow,
+                          disabledBackgroundColor: AppColors.primaryYellow
+                              .withValues(alpha: 0.7),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: AppColors.primaryBlack,
+                          ),
+                        ),
+                      ),
+                    )
+                  : PrimaryButton(
+                      label: 'Update Data',
+                      onPressed: () {
+                        context.read<ProfileCubit>().updateProfile(
+                              userName: _nameController.text,
+                              phone: _phoneController.text,
+                              avatarPath: _selectedAvatar,
+                            );
+                      },
+                    ),
             ],
           ),
         ),
       ),
+        );
+      },
     );
   }
 }
+

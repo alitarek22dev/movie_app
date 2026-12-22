@@ -1,4 +1,5 @@
-import '../../../../core/constants/dummy_movies.dart';
+import '../../../../core/constants/movie_genres.dart';
+import '../../../home/domain/entities/movie_entity.dart';
 
 abstract class BrowseState {}
 
@@ -9,7 +10,7 @@ class BrowseLoading extends BrowseState {}
 class BrowseLoaded extends BrowseState {
   final List<GenreModel> genres;
   final GenreModel selectedGenre;
-  final List<MovieModel> movies;
+  final List<MovieEntity> movies;
   final bool isFiltering;
 
   BrowseLoaded({

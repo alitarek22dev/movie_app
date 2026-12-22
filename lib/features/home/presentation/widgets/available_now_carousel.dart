@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/movie_entity.dart';
 import 'movie_poster_card.dart';
 
+class AvailableNowCarousel extends StatefulWidget {
   final List<MovieEntity> movies;
   final int featuredIndex;
   final ValueChanged<int> onPageChanged;
@@ -18,12 +20,52 @@ import 'movie_poster_card.dart';
   });
 
   @override
+  State<AvailableNowCarousel> createState() => _AvailableNowCarouselState();
+}
+
+class _AvailableNowCarouselState extends State<AvailableNowCarousel> {
+  late final PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _pageController = PageController(
+      viewportFraction: 0.62,
+      initialPage: widget.featuredIndex,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant AvailableNowCarousel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.featuredIndex != widget.featuredIndex &&
+        _pageController.hasClients) {
+      final currentPage = _pageController.page?.round();
+
+      if (currentPage != widget.featuredIndex) {
+        _pageController.jumpToPage(widget.featuredIndex);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
 
+    if (widget.movies.isEmpty) {
       return SizedBox(height: 460 + topPadding);
     }
 
+    final activeMovie =
+    widget.movies[widget.featuredIndex % widget.movies.length];
 
     return SizedBox(
       height: 510 + topPadding,
@@ -35,7 +77,11 @@ import 'movie_poster_card.dart';
             child: Image.network(
               activeMovie.posterUrl,
               fit: BoxFit.cover,
-                color: AppColors.primaryBlack,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: AppColors.primaryBlack,
+                );
+              },
             ),
           ),
           Positioned.fill(
@@ -77,13 +123,33 @@ import 'movie_poster_card.dart';
                 SizedBox(
                   height: 315,
                   child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: widget.movies.length,
+                    onPageChanged: widget.onPageChanged,
                     itemBuilder: (context, index) {
+                      final movie = widget.movies[index];
+                      final isCenter = index == widget.featuredIndex;
+
                       return AnimatedScale(
                         scale: isCenter ? 1.0 : 0.84,
                         duration: const Duration(milliseconds: 220),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           child: MoviePosterCard(
+                            title: movie.title,
+                            posterPath: movie.posterUrl,
+                            rating: movie.rating,
+                            onTap: () {
+                              if (widget.onMovieTap != null) {
+                                widget.onMovieTap!(movie);
+                              } else {
+                                Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.movieDetails,
+                                  arguments: movie,
+                                );
+                              }
+                            },
                           ),
                         ),
                       );

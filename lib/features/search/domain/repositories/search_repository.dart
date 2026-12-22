@@ -1,5 +1,5 @@
-import '../../../../core/constants/dummy_movies.dart';
+import '../../../home/domain/entities/movie_entity.dart';
 
 abstract class SearchRepository {
-  Future<List<MovieModel>> searchMovies(String query);
+  Future<List<MovieEntity>> searchMovies(String query);
 }
