@@ -2,8 +2,6 @@
 
 A Flutter movie discovery app built with feature-first clean architecture and Cubit.
 
-![Movie App screens](screenshots/movie-screens.png)
-
 ## What it does
 
 - **Browse** movies by category, with a featured carousel on the home screen
